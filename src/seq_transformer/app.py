@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime
 import math
 import tempfile
 from pathlib import Path
@@ -53,6 +54,15 @@ def _build_synthetic_street_image() -> Image.Image:
 
 
 def _render_sidebar() -> tuple[str, float, int, int, bool]:
+    st.sidebar.header("Estado del despliegue")
+    now = datetime.datetime.now()
+    st.sidebar.success(
+        f"🟢 **Despliegue activo**\n\n"
+        f"📅 **Fecha:** {now.strftime('%d/%m/%Y')}\n\n"
+        f"🕒 **Hora:** {now.strftime('%H:%M:%S')} COT\n\n"
+        f"🌐 **Host:** `http://localhost:8501`"
+    )
+    st.sidebar.divider()
     st.sidebar.header("Configuración del modelo")
     model_label = st.sidebar.selectbox(
         "Variante D-FINE (COCO)",
@@ -392,9 +402,18 @@ def main() -> None:
     )
     st.title("D-FINE: Inferencia y Análisis Q/K/V en Secuencias de Video")
     st.caption(
-        "Proyecto Final · Procesamiento de Datos Secuenciales (UAO) · "
+        "Procesamiento de Datos Secuenciales (UAO) · "
         "Transformer Encoder-Decoder (`arXiv:2410.13842`)"
     )
+
+    now = datetime.datetime.now()
+    col_d1, col_d2, col_d3 = st.columns([2, 1, 1])
+    with col_d1:
+        st.info("🚀 **Despliegue de Interfaz Operativo** · Inferencia local y visualización Q/K/V")
+    with col_d2:
+        st.metric("Fecha de Despliegue", now.strftime("%d/%m/%Y"))
+    with col_d3:
+        st.metric("Hora de Despliegue", now.strftime("%H:%M:%S COT"))
 
     model_id, threshold, stride, max_frames, capture_internals = _render_sidebar()
     processor, model, device_str = _cached_model(model_id)
